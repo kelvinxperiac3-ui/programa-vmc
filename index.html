@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Programa VMC (S-140-S)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7d0024">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<style>
+:root{--gris:#575a5d;--oro:#be8900;--vino:#7e0024;--e:1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Montserrat,"Segoe UI",Arial,sans-serif;background:#efefef;color:#222;font-size:16px}
+#top{position:sticky;top:0;z-index:5;background:var(--vino);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+#top h1{font-size:17px;margin:0;flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top button{background:#ffffff22;color:#fff;border:0;font-size:15px;padding:8px 12px}
+main{max-width:760px;margin:0 auto;padding:12px 12px 90px}
+button{font:inherit;font-size:15px;padding:11px 14px;border:1px solid #aaa;border-radius:10px;background:#fff;cursor:pointer}
+button.pri{background:var(--vino);color:#fff;border-color:var(--vino);font-weight:600}
+button.x{padding:8px 11px;color:#a00;flex:none}
+.fila-b{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.fila-b>button{flex:1 1 140px}
+.card{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d8d8d8;border-radius:12px;padding:12px 14px;margin-bottom:10px;border-left:6px solid var(--vino)}
+.card b{display:block;font-size:16px}
+.card span{font-size:13px;color:#666}
+.card .ok{color:#1a7f37;font-weight:600}.card .falta{color:#a15c00;font-weight:600}
+h3{margin:18px 0 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--vino)}
+h3.o{color:var(--oro)}h3.g{color:var(--gris)}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#555;margin-bottom:8px}
+input[type=text],input:not([type]),input[list]{font:inherit;font-size:16px;padding:11px 10px;border:1px solid #b5b5b5;border-radius:10px;width:100%;background:#fff;color:#111}
+input:focus{outline:2px solid var(--vino);border-color:var(--vino)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.asig{background:#fff;border:1px solid #d8d8d8;border-radius:12px;padding:10px;margin-bottom:8px}
+.asig .cab{display:flex;gap:6px;align-items:flex-end}
+.asig .cab label{flex:1;margin:0}
+.chk{flex-direction:row;align-items:center;gap:8px;font-size:13px;margin:8px 0 0}
+.chk input{width:20px;height:20px}
+.nota{font-size:13px;color:#555;line-height:1.4}
+.barra-pie{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:10px 12px max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}
+.barra-pie button{flex:1}
+.vacio{text-align:center;color:#666;padding:30px}
+/* hoja */
+.pw{width:calc(816px*var(--e));height:calc(1056px*var(--e));margin:0 auto 12px;box-shadow:0 1px 6px #0004;background:#fff;overflow:hidden}
+.pag{width:612pt;height:792pt;background:#fff;position:relative;overflow:hidden;transform:scale(var(--e));transform-origin:0 0;font-family:Montserrat,"Segoe UI",Arial,sans-serif;font-weight:500;color:#000}
+.t{position:absolute;white-space:nowrap;line-height:1;transform-origin:0 0;transform:scaleX(.91)}
+.t.r{transform-origin:100% 0}
+.t small{font-size:.909em;margin-left:.5em}
+.lab{color:#575a5d}
+.barra{position:absolute;left:51.85pt;width:256.6pt;height:14.4pt}
+.dot{position:absolute;width:3.8pt;height:3.8pt;border-radius:50%}
+.rule{position:absolute;left:51.6pt;top:75.6pt;width:508.85pt;height:2.25pt;background:#575a5d}
+
+@page{size:letter;margin:0}
+@media print{
+ :root{--e:1 !important}
+ body{background:#fff}
+ #top,.barra-pie,#lista,#edit,.solo-pantalla{display:none !important}
+ main{padding:0;max-width:none}
+ #vista{display:block !important}
+ .pw{width:auto;height:auto;margin:0;box-shadow:none;page-break-after:always;break-after:page;overflow:visible}
+ .pag{transform:none}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="top"><button id="atras" onclick="ir('lista')" hidden>‹ Atrás</button><h1 id="tit">Programa VMC</h1><button id="vbtn" onclick="ir('vista')">Ver hoja</button></div>
+<main>
+ <div id="lista"></div>
+ <div id="edit" hidden></div>
+ <div id="vista" hidden></div>
+</main>
+<div class="barra-pie" id="pie" hidden></div>
+<datalist id="tipos">
+ <option>Empiece convers.</option><option>Empecemos convers.</option>
+ <option>Haga revisitas</option><option>Hagamos revisitas</option>
+ <option>Haga discípulos</option><option>Hagamos discípulos</option>
+ <option>Explique creencias</option><option>Expliquemos nuestras creencias</option>
+ <option>¿Qué diría? Análisis</option><option>¿Qué dirías? Análisis</option>
+ <option>Discurso</option>
+</datalist>
+<datalist id="hnos"></datalist>
+<input id="imp" type="file" accept=".json" hidden>
+<script>
+const KEY='vmc-programa-v1';
+const SEMANA_VACIA=()=>({fechas:'',lectura:'',pres:'',c1:'',or1:'',t1:'',t1n:'',perlasN:'',lectN:'',lectEst:false,
+ maes:[{t:'Empecemos convers.',e:'',a:''},{t:'Hagamos revisitas',e:'',a:''},{t:'Hagamos discípulos',e:'',a:''}],
+ c2:'',vida:[{t:'Necesidades de la congregación',n:''}],cond:'',lec:'',c3:'',or2:''});
+
+const MT=(t,sinE)=>({t,e:'',a:'',sinE:!!sinE});
+const SV=(fechas,lectura,c1,t1,maes,c2,vida,c3)=>({fechas,lectura,pres:'',c1,or1:'',t1,t1n:'',perlasN:'',lectN:'',lectEst:false,maes,c2,vida:vida.map(t=>({t,n:''})),cond:'',lec:'',c3,or2:''});
+const EC='Empecemos convers.',RV='Hagamos revisitas',EX='Expliquemos nuestras creencias',QD='¿Qué dirías? Análisis',HD='Hagamos discípulos';
+const ENE_FEB_2027=[
+ SV('4-10 de enero','EZEQUIEL 11, 12','83','“Tal vez presten atención”',[MT(RV),MT(RV),MT(QD,1)],'2',['Necesidades de la congregación'],'164'),
+ SV('11-17 de enero','EZEQUIEL 13, 14','39','Jehová valora tus esfuerzos por hacer lo correcto',[MT(EC),MT(RV),MT(EX)],'56',['Joven, siéntete orgulloso de ser testigo de Jehová'],'98'),
+ SV('18-24 de enero','EZEQUIEL 15, 16','130','“Ya no me sentiré provocado”',[MT(EC),MT(RV),MT(EX)],'58',['No te olvides de volver'],'159'),
+ SV('25-31 de enero','EZEQUIEL 17, 18','30','Somos responsables ante Jehová de nuestras acciones',[MT(HD,1),MT(HD),MT(HD),MT(HD)],'3',['Confía en Jehová cuando te enfrentes a problemas de salud'],'94'),
+ SV('1-7 de febrero','EZEQUIEL 19, 20','11','“Actué por causa de mi nombre”',[MT(QD,1),MT(RV),MT('Discurso',1)],'76',['Cómo mantener el entusiasmo en la predicación'],'128'),
+ SV('8-14 de febrero','EZEQUIEL 21, 22','122','Mantente moralmente limpio en un mundo moralmente sucio',[MT(EC),MT(RV),MT(EX)],'104',['Que nada te impida servirle a Jehová con una conciencia limpia'],'114'),
+ SV('15-21 de febrero','EZEQUIEL 23, 24','49','¿Qué aprendemos de la historia de Oholá y Oholibá?',[MT(EC),MT(RV),MT('Discurso',1)],'73',['Informe de servicio anual'],'124'),
+ SV('22-28 de febrero','EZEQUIEL 25, 26','107','Aprendamos de cómo los israelitas trataron a otras naciones',[MT(HD,1),MT(HD),MT(HD),MT(HD)],'64',['Necesidades de la congregación','El sábado 27 de febrero comienza la campaña de la Conmemoración'],'35')
+];
+const clon=o=>JSON.parse(JSON.stringify(o));
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.semanas)D={cong:'LAS VERTIENTES',semanas:clon(ENE_FEB_2027)};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+
+/* ---------- Vista previa (medidas del original, en puntos) ---------- */
+const GRIS='#575a5d',ORO='#be8900',VINO='#7e0024',TOP=0.8585;
+function T(txt,x,base,size,o={}){
+ const st=`top:${(base+.5-TOP*size).toFixed(2)}pt;font-size:${size}pt;`+(o.r?`right:${(612-x).toFixed(2)}pt;`:`left:${x}pt;`)+(o.wt?`font-weight:${o.wt};`:'')+(o.c?`color:${o.c};`:'');
+ return `<span class="t${o.r?' r':''}${o.lab?' lab':''}" style="${st}"${o.w?` data-w="${o.w}"`:''}${o.max?` data-max="${o.max}"`:''}>${txt}</span>`;
+}
+const dot=(y,c)=>`<i class="dot" style="left:89.4pt;top:${(y-5.6).toFixed(2)}pt;background:${c}"></i>`;
+function fila(y,c,txt,mins,o={}){
+ return dot(y,c)+T(esc(txt)+(mins?`<small>(${mins})</small>`:''),95.9,y,11,{max:o.max});
+}
+function barra(y,c,txt,w){
+ return `<div class="barra" style="top:${(y-10.65).toFixed(2)}pt;background:${c}"></div>`+T(txt,57,y,10,{c:'#fff',w,wt:600});
+}
+function semana(s,B){
+ const nm=(x,y,v)=>T(esc(v),x,y,11);
+ let h=T(esc(s.fechas+' '+s.lectura),57,B,11,{wt:600});
+ h+=T('Presidente:',428.5,B-1.5,8,{r:1,lab:1,w:42.1})+nm(439.8,B-.5,s.pres);
+ let y=B+22.6;
+ h+=fila(y,GRIS,'Canción '+s.c1)+T('Oración:',428.5,y-1.4,8,{r:1,lab:1,w:31})+nm(439.8,y-.4,s.or1);
+ y+=15; h+=fila(y,GRIS,'Palabras de introducción','1 min.');
+ y+=24; h+=barra(y,GRIS,'TESOROS DE LA BIBLIA',107);
+ h+=T('Auditorio principal',440.5,y+2,8,{lab:1,w:69.1});
+ y+=15.5; h+=fila(y,GRIS,s.t1,'10 mins.',{max:340})+nm(440.5,y-.4,s.t1n);
+ y+=14.9; h+=fila(y,GRIS,'Busquemos perlas escondidas','10 mins.')+nm(440.5,y-.4,s.perlasN);
+ y+=14.9; h+=fila(y,GRIS,'Lectura de la Biblia','4 mins.');
+ if(s.lectEst)h+=T('Estudiante:',307.7,y-1.3,8,{r:1,lab:1});
+ h+=nm(440.5,y-.4,s.lectN);
+ y+=22.3; h+=barra(y,ORO,'SEAMOS MEJORES MAESTROS',141.9);
+ h+=T('Auditorio principal',440.5,y+2,8,{lab:1,w:69.1});
+ y+=15.5-15;
+ for(const m of s.maes){
+  y+=15; h+=fila(y,ORO,m.t,'',{max:150});
+  if(m.e&&!m.sinE)h+=T('Estudiante/Ayudante:',307.7,y-1.3,8,{r:1,lab:1,w:81.7})+nm(318.6,y-.4,m.e);
+  h+=nm(440.5,y-.4,m.a);
+ }
+ y+=22.2; h+=barra(y,VINO,'NUESTRA VIDA CRISTIANA',121.8);
+ y+=15.5; h+=fila(y,VINO,'Canción '+s.c2);
+ for(const v of s.vida){y+=15; h+=fila(y,VINO,v.t,'',{max:340})+nm(440.5,y-.4,v.n);}
+ y+=15; h+=fila(y,VINO,'Estudio bíblico de la congregación')+T('Conductor/Lector:',429,y-1.4,8,{r:1,lab:1,w:69.3})+nm(440.5,y-.4,[s.cond,s.lec].filter(Boolean).join('/'));
+ y+=15.2; h+=fila(y,VINO,'Palabras de conclusión','3 mins.');
+ y+=15; h+=fila(y,VINO,'Canción '+s.c3)+T('Oración:',428.5,y-1.4,8,{r:1,lab:1,w:31})+nm(440.5,y-.4,s.or2);
+ return {h,end:y};
+}
+function ajustar(){
+ const k=4/3;
+ document.querySelectorAll('#vista [data-w]').forEach(e=>{const w=e.offsetWidth;if(w)e.style.transform=`scaleX(${(e.dataset.w*k/w).toFixed(4)})`});
+ document.querySelectorAll('#vista [data-max]').forEach(e=>{let f=parseFloat(e.style.fontSize);while(f>8&&e.offsetWidth*.91>e.dataset.max*k){f-=.5;e.style.fontSize=f+'pt'}});
+}
+const pag=c=>`<div class="pw"><div class="pag"><div class="rule"></div>${c}</div></div>`;
+function escala(){const e=Math.min(1,(Math.min(document.documentElement.clientWidth,760)-24)/816);document.documentElement.style.setProperty('--e',e.toFixed(4))}
+addEventListener('resize',escala);
+function previa(){
+ let h='';
+ for(let i=0;i<D.semanas.length;i+=2){
+  const a=semana(D.semanas[i],97);
+  const b=D.semanas[i+1]?semana(D.semanas[i+1],a.end+37.5):{h:'',end:0};
+  const cab=T(esc(D.cong),57,68.1,11,{w:84.7,wt:500})+T('Programa para la reunión de entre semana',233.9,66.9,16.5,{wt:600,w:321.1});
+  const pie=T('S-140-S&nbsp; 11/20',57,751.3,10);
+  if(b.end>735){ // dos semanas largas no caben: cada una en su hoja
+   const b2=semana(D.semanas[i+1],97);
+   h+=pag(cab+a.h+pie)+pag(cab+b2.h+pie);
+  }else h+=pag(cab+a.h+b.h+pie);
+ }
+ $('#vista').innerHTML=h||'<p class="vacio">No hay semanas todavía.</p>';ajustar();escala();
+}
+document.fonts&&document.fonts.ready.then(ajustar);
+addEventListener('beforeprint',ajustar);
+
+
+/* ---------- Pantallas ---------- */
+let vista='lista',cur=0;
+function faltan(s){
+ let n=0;const f=v=>{if(!String(v||'').trim())n++};
+ [s.pres,s.or1,s.t1n,s.perlasN,s.lectN,s.cond,s.lec,s.or2].forEach(f);
+ s.maes.forEach(m=>{f(m.a);if(!m.sinE)f(m.e)});
+ s.vida.forEach(v=>{if(v.t&&/^(Necesidades|Informe)/i.test(v.t)===false)f(v.n)});
+ return n;
+}
+function ir(v,i){
+ if(i!==undefined)cur=i;
+ vista=v;
+ $('#lista').hidden=v!=='lista';$('#edit').hidden=v!=='edit';$('#vista').hidden=v!=='vista';
+ $('#atras').hidden=v==='lista';$('#vbtn').hidden=v!=='lista';
+ $('#pie').hidden=v==='lista';
+ if(v==='lista'){$('#tit').textContent='Programa VMC';pintarLista()}
+ if(v==='edit'){$('#tit').textContent=D.semanas[cur].fechas||'Semana '+(cur+1);pintarEdit();
+  $('#pie').innerHTML=`<button onclick="ir('lista')">Listo</button><button class="pri" onclick="ir('vista')">Ver hoja</button>`}
+ if(v==='vista'){$('#tit').textContent='Hoja para imprimir';previa();
+  $('#pie').innerHTML=`<button onclick="ir('lista')">Semanas</button><button class="pri" onclick="window.print()">Guardar PDF</button>`}
+ scrollTo(0,0);
+}
+function pintarLista(){
+ const hn=new Set();
+ D.semanas.forEach(s=>{[s.pres,s.or1,s.t1n,s.perlasN,s.lectN,s.or2].forEach(x=>x&&hn.add(x));s.maes.forEach(m=>{m.e&&hn.add(m.e);m.a&&hn.add(m.a)});s.vida.forEach(v=>v.n&&hn.add(v.n))});
+ $('#hnos').innerHTML=[...hn].sort().map(x=>`<option value="${esc(x)}">`).join('');
+ $('#lista').innerHTML=
+  `<label>Congregación<input id="cong" value="${esc(D.cong)}"></label>`+
+  (D.semanas.length?D.semanas.map((s,i)=>{const f=faltan(s);return `<button class="card" onclick="ir('edit',${i})"><b>${esc(s.fechas)||'Semana '+(i+1)}</b><span>${esc(s.lectura)}</span><br><span class="${f?'falta':'ok'}">${f?'Faltan '+f+' nombres':'✓ Completa'}</span></button>`}).join(''):'<p class="vacio">No hay semanas. Agrega una o carga un mes.</p>')+
+  `<div class="fila-b"><button onclick="agregar()">+ Semana en blanco</button></div>
+  <h3 class="g">Meses</h3>
+  <div class="fila-b"><button onclick="cargar('ene')">Cargar enero–febrero 2027</button><button onclick="cargar('vacio')">Mes en blanco</button></div>
+  <p class="nota">Enero–febrero 2027 viene con los títulos y canciones de wol.jw.org; solo faltan los nombres. «Cargar» reemplaza lo que hay ahora.</p>
+  <h3 class="g">Datos</h3>
+  <div class="fila-b"><button onclick="exportar()">Guardar copia</button><button onclick="$('#imp').click()">Abrir copia</button></div>
+  <p class="nota">Todo se guarda solo en este teléfono. «Guardar copia» baja un archivo que puedes enviarte o abrir en otro aparato.</p>`;
+ $('#cong').oninput=e=>{D.cong=e.target.value;guardar()};
+}
+const inp=(p,l,v,ph)=>`<label>${l}<input data-p="${p}" value="${esc(v)}" ${ph?`placeholder="${ph}"`:''}></label>`;
+const nom=(p,l,v)=>`<label>${l}<input list="hnos" autocomplete="off" data-p="${p}" value="${esc(v)}"></label>`;
+function pintarEdit(){
+ const s=D.semanas[cur],i=cur,P=k=>`${i}.${k}`;
+ $('#edit').innerHTML=`
+ <div class="g2">${inp(P('fechas'),'Fechas',s.fechas)}${inp(P('lectura'),'Lectura bíblica',s.lectura)}</div>
+ <div class="g3">${nom(P('pres'),'Presidente',s.pres)}${inp(P('c1'),'Canción inicial',s.c1)}${nom(P('or1'),'Oración',s.or1)}</div>
+ <h3 class="g">Tesoros de la Biblia</h3>
+ ${inp(P('t1'),'Título del discurso (10 min.)',s.t1)}
+ ${nom(P('t1n'),'Orador del discurso',s.t1n)}
+ ${nom(P('perlasN'),'Perlas escondidas',s.perlasN)}
+ ${nom(P('lectN'),'Lectura de la Biblia',s.lectN)}
+ <label class="chk"><input type="checkbox" data-p="${P('lectEst')}" ${s.lectEst?'checked':''}> Mostrar «Estudiante:» en la lectura</label>
+ <h3 class="o">Seamos mejores maestros</h3>
+ ${s.maes.map((m,j)=>`<div class="asig"><div class="cab"><label>Asignación<input list="tipos" data-p="${P('maes.'+j+'.t')}" value="${esc(m.t)}"></label><button class="x" onclick="quitarM(${j})">✕</button></div>
+  ${m.sinE?'':nom(P('maes.'+j+'.e'),'Estudiante',m.e)}
+  ${nom(P('maes.'+j+'.a'),m.sinE?'Encargado (ej. presidente)':'Ayudante',m.a)}
+  <label class="chk"><input type="checkbox" data-p="${P('maes.'+j+'.sinE')}" data-re="1" ${m.sinE?'checked':''}> Sin estudiante (discurso, análisis o del presidente)</label></div>`).join('')}
+ <button onclick="agregarM()">+ Asignación</button>
+ <h3>Nuestra vida cristiana</h3>
+ ${inp(P('c2'),'Canción',s.c2)}
+ ${s.vida.map((v,j)=>`<div class="asig"><div class="cab"><label>Parte<input data-p="${P('vida.'+j+'.t')}" value="${esc(v.t)}"></label><button class="x" onclick="quitarV(${j})">✕</button></div>${nom(P('vida.'+j+'.n'),'Encargado (vacío si no lleva nombre)',v.n)}</div>`).join('')}
+ <button onclick="agregarV()">+ Parte</button>
+ <div class="g2" style="margin-top:12px">${nom(P('cond'),'Conductor (ej. Y.Lucero)',s.cond)}${nom(P('lec'),'Lector (ej. D.Araya)',s.lec)}</div>
+ <div class="g2">${inp(P('c3'),'Canción final',s.c3)}${nom(P('or2'),'Oración final',s.or2)}</div>
+ <div class="fila-b" style="margin-top:20px"><button class="x" onclick="quitarS()">Quitar esta semana</button></div>`;
+}
+function setP(path,val){
+ const k=path.split('.');let o=D.semanas;
+ for(let i=0;i<k.length-1;i++)o=o[k[i]];
+ o[k[k.length-1]]=val;
+}
+document.addEventListener('input',e=>{
+ const t=e.target;if(!t.dataset||!t.dataset.p)return;
+ setP(t.dataset.p,t.type==='checkbox'?t.checked:t.value);guardar();
+ if(t.dataset.re)pintarEdit();
+});
+function agregar(){D.semanas.push(SEMANA_VACIA());guardar();ir('edit',D.semanas.length-1)}
+function quitarS(){if(confirm('¿Quitar esta semana?')){D.semanas.splice(cur,1);guardar();ir('lista')}}
+function agregarM(){D.semanas[cur].maes.push({t:'Hagamos revisitas',e:'',a:''});guardar();pintarEdit()}
+function quitarM(j){D.semanas[cur].maes.splice(j,1);guardar();pintarEdit()}
+function agregarV(){D.semanas[cur].vida.push({t:'',n:''});guardar();pintarEdit()}
+function quitarV(j){D.semanas[cur].vida.splice(j,1);guardar();pintarEdit()}
+function cargar(m){
+ if(!confirm('Esto reemplaza las semanas que tienes ahora. ¿Seguro?'))return;
+ D.semanas=m==='ene'?clon(ENE_FEB_2027):[SEMANA_VACIA(),SEMANA_VACIA(),SEMANA_VACIA(),SEMANA_VACIA()];
+ guardar();ir('lista');
+}
+function exportar(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));
+ a.download='programa-vmc.json';a.click();
+}
+$('#imp').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text());if(!j.semanas)throw 0;D=j;guardar();ir('lista')}catch{alert('Ese archivo no es un programa válido.')}
+ e.target.value='';
+});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+escala();ir(location.hash==='#hoja'?'vista':'lista');
+</script>
+</body>
+</html>
